@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Оставить отзыв</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f7f9fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body {
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 30px;
+      font-weight: 800;
+      font-size: 2.4rem;
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    form {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .rating-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .rating {
+      direction: rtl;
+      unicode-bidi: bidi-override;
+      font-size: 100px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .rating input[type="radio"] {
+      display: none;
+    }
+
+    .rating label {
+      color: #dde2e6;
+      cursor: pointer;
+      padding: 0 12px;
+      transition: color 0.3s ease;
+    }
+
+    .rating label:hover,
+    .rating label:hover ~ label,
+    .rating input[type="radio"]:checked ~ label {
+      color: #e32227;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 16px 18px;
+      font-size: 1.15rem;
+      border: 2px solid #ced6e0;
+      border-radius: 14px;
+      font-family: inherit;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 28px;
+      box-sizing: border-box;
+      min-height: 140px;
+      resize: vertical;
+      color: #2c3e50;
+    }
+
+    textarea:focus {
+      border-color: #e32227;
+      box-shadow: 0 0 10px rgba(227,34,39,0.3);
+      outline: none;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: linear-gradient(90deg, #e32227 0%, #e32227 100%);
+      border: none;
+      padding: 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      color: white;
+      font-size: 1.25rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(227,34,39,0.5);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background: #e32227;
+      box-shadow: 0 8px 25px rgba(227,34,39,0.7);
+    }
+
+    .field-errors {
+      color: #e74c3c;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    #modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #modal-content {
+      background: white;
+      padding: 40px 50px;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.25);
+      text-align: center;
+      max-width: 360px;
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+    }
+
+    #modal.show #modal-content {
+      transform: translateY(0);
+    }
+
+    #modal-content p {
+      font-size: 1.6rem;
+      margin-bottom: 30px;
+      color: #e32227;
+      font-weight: 800;
+    }
+
+    #modal-content button {
+      background: #e32227;
+      border: none;
+      color: white;
+      padding: 16px 36px;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1.2rem;
+      box-shadow: 0 7px 20px rgba(227,34,39,0.7);
+      transition: background-color 0.3s ease;
+    }
+
+    #modal-content button:hover {
+      background: #e32227;
+    }
+
+    @media(max-width: 420px) {
+      form {
+        width: 95vw;
+      }
+
+      #modal-content {
+        max-width: 90vw;
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Оставьте пожалуйста отзыв</h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="rating-wrapper">
+      <div class="rating">
+        <input type="radio" id="star5" name="rating" value="5" {% if form.rating.value == "5" %}checked{% endif %} />
+        <label for="star5" title="Отлично">&#9733;</label>
+        <input type="radio" id="star4" name="rating" value="4" {% if form.rating.value == "4" %}checked{% endif %} />
+        <label for="star4" title="Хорошо">&#9733;</label>
+        <input type="radio" id="star3" name="rating" value="3" {% if form.rating.value == "3" %}checked{% endif %} />
+        <label for="star3" title="Нормально">&#9733;</label>
+        <input type="radio" id="star2" name="rating" value="2" {% if form.rating.value == "2" %}checked{% endif %} />
+        <label for="star2" title="Плохо">&#9733;</label>
+        <input type="radio" id="star1" name="rating" value="1" {% if form.rating.value == "1" %}checked{% endif %} />
+        <label for="star1" title="Очень плохо">&#9733;</label>
+      </div>
+    </div>
+
+    {% if form.rating.errors %}
+      <div class="field-errors">{{ form.rating.errors }}</div>
+    {% endif %}
+
+    {{ form.comment }}
+    {% if form.comment.errors %}
+      <div class="field-errors">{{ form.comment.errors }}</div>
+    {% endif %}
+
+    <button type="submit">Отправить</button>
+  </form>
+
+  <div id="modal" class="{% if show_modal %}show{% endif %}">
+    <div id="modal-content">
+      <p>Спасибо за отзыв!</p>
+      <button onclick="document.getElementById('modal').classList.remove('show')">Закрыть</button>
+    </div>
+  </div>
+
+</body>
+</html>
